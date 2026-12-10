@@ -1,4 +1,4 @@
-"""Typer command line for jianli."""
+"""Typer command line for resume_match."""
 from __future__ import annotations
 
 import json
@@ -8,8 +8,8 @@ from typing import Annotated
 import typer
 from rich.console import Console
 
-from jianli import __version__
-from jianli.domain.engine import CaseValidationError, build_draft, load_case
+from resume_match import __version__
+from resume_match.domain.engine import CaseValidationError, build_draft, load_case
 
 app = typer.Typer(help="简历对照：B 端筛人，非 C 端改简历")
 console = Console()
@@ -36,8 +36,8 @@ def intake(
 @app.command()
 def doctor() -> None:
     """Report package and sample availability."""
-    sample = Path(__file__).resolve().parents[2] / "examples" / "jianli-case.json"
-    console.print(f"package=jianli version={__version__}")
+    sample = Path(__file__).resolve().parents[2] / "examples" / "resume-match-case.json"
+    console.print(f"package=resume_match version={__version__}")
     console.print(f"sample={'ok' if sample.exists() else 'missing'} path={sample}")
     if not sample.exists():
         raise typer.Exit(1)

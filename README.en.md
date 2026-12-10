@@ -20,8 +20,8 @@ The model performs semantic judgement, evidence selection, attribution, routing,
 python -m venv .venv
 . .venv/bin/activate
 pip install -e ".[dev]"
-python -m jianli intake --input examples/jianli-case.json --out draft.json
-uvicorn jianli.iface.web:app --reload
+python -m resume_match intake --input examples/resume-match-case.json --out draft.json
+uvicorn resume_match.iface.web:app --reload
 ```
 
 ## Author

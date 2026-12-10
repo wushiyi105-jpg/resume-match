@@ -3,7 +3,7 @@ requires = ["hatchling>=1.25"]
 build-backend = "hatchling.build"
 
 [project]
-name = "jianli"
+name = "resume_match"
 version = "0.1.0"
 description = "简历对照：B 端筛人，非 C 端改简历"
 readme = "README.md"
@@ -26,10 +26,10 @@ dev = [
 ]
 
 [project.scripts]
-jianli = "jianli.iface.cli:app"
+resume_match = "resume_match.iface.cli:app"
 
 [tool.hatch.build.targets.wheel]
-packages = ["jianli"]
+packages = ["resume_match"]
 
 [tool.ruff]
 line-length = 100
@@ -39,4 +39,4 @@ target-version = "py310"
 select = ["E", "F", "I", "UP", "B"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["jianli"]
+known-first-party = ["resume_match"]

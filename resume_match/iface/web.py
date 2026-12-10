@@ -1,4 +1,4 @@
-"""FastAPI entry point for jianli."""
+"""FastAPI entry point for resume_match."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -8,8 +8,8 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 
-from jianli import __version__
-from jianli.domain.engine import CaseValidationError, build_draft
+from resume_match import __version__
+from resume_match.domain.engine import CaseValidationError, build_draft
 
 app = FastAPI(title="简历对照", version=__version__)
 templates = Jinja2Templates(directory=str(Path(__file__).resolve().parents[1] / "templates"))

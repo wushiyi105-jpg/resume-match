@@ -1,6 +1,6 @@
 # AGENTS.md
 
-本仓属于 `next40-20261210`，任务 ID `next40-21-jianli-20261210`。
+本仓属于 `next40-20261210`，任务 ID `next40-21-resume-match-20261210`。
 
 ## 必读
 
@@ -10,8 +10,8 @@
 
 ## 工程入口
 
-- CLI：`python -m jianli intake --input examples/jianli-case.json`
-- Web：`uvicorn jianli.iface.web:app`
+- CLI：`python -m resume_match intake --input examples/resume-match-case.json`
+- Web：`uvicorn resume_match.iface.web:app`
 - 测试：`pytest -q`
 - 静态检查：`ruff check .`
 
