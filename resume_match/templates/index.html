@@ -3,35 +3,78 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>简历对照</title>
+  <title>简历对照 · 工作台</title>
   <style>
     body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
            background: #f5f7fb; color: #172033; }
-    main { max-width: 820px; margin: 0 auto; padding: 48px 20px 64px; }
+    main { max-width: 1040px; margin: 0 auto; padding: 40px 20px 64px; }
     .card { background: #fff; border: 1px solid #dbe2ef; border-radius: 18px;
-            padding: 28px; box-shadow: 0 12px 32px rgba(24, 39, 75, .06); }
+            padding: 26px; box-shadow: 0 12px 32px rgba(24, 39, 75, .06); margin-bottom: 20px; }
     .tag { display: inline-block; background: #eef4ff; color: #2456b6; border-radius: 999px;
            padding: 6px 12px; font-size: 13px; }
-    h1 { margin: 16px 0 8px; font-size: 32px; }
-    p { line-height: 1.75; color: #46536a; }
-    code { background: #f2f4f8; padding: 2px 6px; border-radius: 6px; }
-    .grid { display: grid; gap: 14px; margin-top: 24px; }
-    .item { border-top: 1px solid #e8edf5; padding-top: 14px; }
+    h1 { margin: 14px 0 6px; font-size: 30px; }
+    h2 { margin: 0 0 12px; font-size: 19px; }
+    p { line-height: 1.7; color: #46536a; margin: 6px 0; }
+    code { background: #f2f4f8; padding: 2px 6px; border-radius: 6px; font-size: 13px; }
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 20px; }
+    .kpi { background: #f8faff; border: 1px solid #e3eaf8; border-radius: 14px; padding: 14px; }
+    .kpi b { display: block; font-size: 26px; color: #1b3f8f; }
+    .kpi span { font-size: 13px; color: #6a778f; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #e8edf5; }
+    th { color: #6a778f; font-weight: 600; }
+    .muted { color: #8b97ab; }
+    .steps li { margin: 6px 0; color: #46536a; }
   </style>
 </head>
 <body>
 <main>
   <section class="card">
-    <span class="tag">A · 原创骨架，模型路径待实现</span>
+    <span class="tag">阶段 B · 模型核心任务已接入 · {{ gate_checks }} 项门禁</span>
     <h1>简历对照</h1>
-    <p>B 端筛人，非 C 端改简历。</p>
-    <div class="grid">
-      <div class="item"><strong>核心模型任务</strong><p>结合岗位与经历证据选择匹配理由及需追问差距</p></div>
-      <div class="item"><strong>正式产物</strong><p>岗位经历证据对照卡</p></div>
-      <div class="item"><strong>当前接口</strong>
-        <p><code>POST /intake</code> 输入案例 JSON，返回 <code>model_pending</code> 草稿；
-        CLI 使用 <code>python -m resume_match intake</code>。</p></div>
+    <p>{{ difference }}：关键词、年限与学历由程序硬匹配打分，模型只在给定经历内选择证据、组织匹配理由与待追问差距。</p>
+    <div class="kpis">
+      <div class="kpi"><b>{{ summary.cards }}</b><span>对照卡数</span></div>
+      <div class="kpi"><b>{{ summary.confirmed }}</b><span>已确认</span></div>
+      <div class="kpi"><b>{{ summary.avg_score }}</b><span>平均硬匹配分</span></div>
+      <div class="kpi"><b>{{ gate_checks }}</b><span>门禁项</span></div>
     </div>
+  </section>
+
+  <section class="card">
+    <h2>对照卡记录</h2>
+    {% if records %}
+    <table>
+      <thead>
+        <tr><th>对照卡编号</th><th>版本</th><th>状态</th><th>必备命中</th><th>分数</th><th>更新时间</th></tr>
+      </thead>
+      <tbody>
+      {% for record in records %}
+        <tr>
+          <td><a href="/cards/{{ record.review_id }}/card"><code>{{ record.review_id }}</code></a></td>
+          <td>v{{ record.version }}</td>
+          <td>{{ record.status }}</td>
+          <td>{{ record.must_hit }}</td>
+          <td>{{ record.score }}</td>
+          <td class="muted">{{ record.updated_at }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="muted">暂无对照卡。先 <code>POST /intake</code> 校验输入，再 <code>POST /cards</code> 生成卡片。</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h2>流水线与接口</h2>
+    <ol class="steps">
+      <li><code>POST /intake</code>：校验岗位 JD、候选人、经历证据与来源，返回 <code>model_pending</code> 草稿。</li>
+      <li><code>POST /cards</code>：程序算出必备/加分命中、年限差、学历层级差与硬匹配分，调用运行时模型，经 {{ gate_checks }} 项门禁后落库。</li>
+      <li><code>GET /cards/{id}/card</code>：查看证据行、匹配理由、缺口与面试追问。</li>
+      <li><code>POST /cards/{id}/edits</code> 修订生成新版本；<code>POST /cards/{id}/confirm</code> 复核摘要后确认。</li>
+    </ol>
+    <p>CLI：<code>python -m resume_match run -i examples/resume-match-case.json</code>；产物为「{{ artifact }}」。</p>
   </section>
 </main>
 </body>

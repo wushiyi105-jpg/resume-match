@@ -1,35 +1,87 @@
 {
   "case_id": "resume-match-synthetic-001",
   "title": "简历对照",
-  "context": "合成输入，仅用于建仓与契约测试；正式任务须替换为真实授权数据并标注来源版本。",
+  "context": "合成输入，仅用于建仓、合成 HTTP 冒烟与契约测试；全部公司、院校与数字均为虚构，正式使用须替换为真实授权数据并标注来源版本。",
   "facts": {
     "synthetic": true,
-    "scenario": "合成样例：简历对照；仅用于建仓与契约测试，不代表真实业务记录",
-    "candidate": {
-      "id": "SYN-CAND-001",
-      "years": 2
-    },
+    "as_of": "2026-12-11",
     "job": {
-      "title": "示例岗位",
-      "requirements": [
-        "合成要求"
-      ]
+      "job_id": "J-2041",
+      "title": "供应链数据分析师",
+      "department": "供应链数字化",
+      "city": "成都",
+      "min_years": 3,
+      "education": "本科",
+      "headcount": 2,
+      "must_have": ["SQL", "Python", "指标体系", "供应链", "数据可视化"],
+      "nice_to_have": ["Power BI", "A/B 测试", "英文汇报"],
+      "updated_at": "2026-11-28"
     },
-    "evidence": [
+    "candidate": {
+      "candidate_id": "C-7781",
+      "name": "林澈",
+      "years": 4,
+      "education": "本科",
+      "current_title": "数据分析师",
+      "current_company": "成都某速食集团",
+      "expected_city": "成都"
+    },
+    "experiences": [
       {
-        "kind": "项目",
-        "text": "合成经历证据"
+        "exp_id": "E01",
+        "company": "成都某速食集团",
+        "title": "数据分析师",
+        "start": "2021-07",
+        "end": "2023-06",
+        "skills": ["SQL", "供应链"],
+        "achievement": "搭建供应链库存周转看板，用 SQL 每日跑批核对 120 家门店库存，缺货率从 8% 降到 5%"
+      },
+      {
+        "exp_id": "E02",
+        "company": "成都某电商平台",
+        "title": "数据运营",
+        "start": "2023-07",
+        "end": "2024-12",
+        "skills": ["Python"],
+        "achievement": "用 Python 清洗 300 万行订单数据，重建复购分层口径，输出月度运营报告 18 份"
+      },
+      {
+        "exp_id": "E03",
+        "company": "成都某供应链科技",
+        "title": "高级数据分析师",
+        "start": "2025-01",
+        "end": "至今",
+        "skills": ["指标体系"],
+        "achievement": "定义 12 项时效指标体系，用看板支撑周会决策，周转天数缩短 3 天"
+      },
+      {
+        "exp_id": "E04",
+        "company": "成都某咨询公司",
+        "title": "数据分析实习生",
+        "start": "2019-07",
+        "end": "2020-06",
+        "skills": ["Power BI"],
+        "achievement": "用 Power BI 复刻客户销售看板，覆盖 6 个区域，减少手工汇总 10 小时/周"
+      },
+      {
+        "exp_id": "E05",
+        "company": "校园数据志愿项目",
+        "title": "数据志愿者",
+        "start": "2018-09",
+        "end": "2019-06",
+        "skills": ["Excel"],
+        "achievement": "负责周报整理与会议纪要，配合团队完成临时分析需求"
       }
     ]
   },
   "sources": [
     {
-      "name": "简历对照合成样例",
+      "name": "简历对照合成 JD 与经历样例",
       "version": "2026-12-10",
       "note": "synthetic fixture"
     }
   ],
   "user_preferences": [
-    "待阶段 B 由用户输入补充"
+    "合成样例：默认 B 端 HR 视角，先看硬条件再看证据强度"
   ]
 }

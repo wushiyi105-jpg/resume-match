@@ -4,12 +4,12 @@ build-backend = "hatchling.build"
 
 [project]
 name = "resume_match"
-version = "0.1.0"
-description = "简历对照：B 端筛人，非 C 端改简历"
+version = "0.2.0"
+description = "简历对照：关键词/年限/学历硬匹配打分，模型产出岗位经历证据对照卡"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
-authors = [{ name = "Dazhao" }]
+authors = [{ name = "大钊 · 17382987315" }]
 dependencies = [
   "fastapi>=0.115,<1",
   "uvicorn>=0.30,<1",
@@ -30,6 +30,13 @@ resume_match = "resume_match.iface.cli:app"
 
 [tool.hatch.build.targets.wheel]
 packages = ["resume_match"]
+
+[tool.hatch.build.targets.sdist]
+include = ["resume_match", "examples", "tests", "README.md", "CHANGELOG.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
 
 [tool.ruff]
 line-length = 100

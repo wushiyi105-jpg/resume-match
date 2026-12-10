@@ -26,6 +26,7 @@ def test_sample_is_synthetic_and_complete() -> None:
     case = sample()
     assert case["case_id"] == "resume-match-synthetic-001"
     assert case["facts"]["synthetic"] is True
+    assert len(case["facts"]["experiences"]) == 5
     assert case["sources"]
 
 
@@ -35,6 +36,15 @@ def test_draft_is_model_pending_and_keeps_source_refs() -> None:
     assert draft["artifact_kind"] == "岗位经历证据对照卡"
     assert draft["source_refs"]
     assert len(draft["input_sha256"]) == 64
+
+
+def test_draft_carries_hard_fact_summary() -> None:
+    summary = build_draft(sample())["hard_fact_summary"]
+    assert summary["must_total"] == 5
+    assert summary["must_hit"] == 4
+    assert summary["score"] == 80.0
+    assert summary["verdict"] == "待定"
+    assert summary["experiences"] == 5
 
 
 def test_missing_sources_is_rejected() -> None:

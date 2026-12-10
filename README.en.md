@@ -1,18 +1,32 @@
-# 简历对照
+# Resume Match
 
-B 端筛人，非 C 端改简历. This repository is an independent task tool for the "HR/招聘" domain, not a generic chat wrapper.
+B 端筛人，非 C 端改简历. An independent screening tool for the "HR / recruiting" domain, not a chat wrapper
+and not a resume-rewriting assistant.
+
+Given one job description and one candidate's experience list, code first computes the hard-match score
+(keyword coverage, years gap, education tier), then the runtime model selects verbatim evidence, writes
+match reasons, gaps and interview probes, and produces a "role / experience evidence card".
 
 ## Stage
 
-Stage A: original repository skeleton. The runtime model path is not implemented yet. The CLI and Web entry points currently validate input, summarize deterministic facts, and emit a `model_pending` draft only. Stage B will add the real model call, confirmation, persistence, and export.
+Stage B: the runtime model is on the critical path. `POST /cards` and `python -m resume_match run`
+call a real OpenAI-compatible endpoint; output passes 19 deterministic gates before persistence.
+Missing configuration, timeouts, non-2xx responses, malformed JSON and out-of-scope references fail
+explicitly instead of fabricating success.
 
 ## Core model task
 
-> 结合岗位与经历证据选择匹配理由及需追问差距
+> Combine job requirements and experience evidence to choose match reasons and gaps that need follow-up
 
-Formal artifact: 岗位经历证据对照卡
+Formal artifact: 岗位经历证据对照卡 (role / experience evidence card)
 
-The model performs semantic judgement, evidence selection, attribution, routing, or generation. Amounts, ratios, thresholds, and eligibility are computed by code first and cannot be rewritten by the model. Missing model configuration, timeouts, invalid output, and unknown references keep an explicit failure state; they never fabricate success.
+Computed by code: keyword hits (required and nice-to-have), coverage ratio, years gap, education tier
+gap, hard-match score 0-100 with one decimal, verdict (推荐 / 待定 / 不推荐), evidence ownership
+(which experience id backs which keyword), and problem codes.
+
+Written by the model: summary, evidence rows (keyword + experience id + verbatim quote), match reasons,
+gap list, interview probes, checkpoints. Scores, counts and the verdict must be copied verbatim; quotes
+must be exact substrings of the cited achievement text, otherwise the gate fails.
 
 ## Quick start
 
@@ -21,8 +35,21 @@ python -m venv .venv
 . .venv/bin/activate
 pip install -e ".[dev]"
 python -m resume_match intake --input examples/resume-match-case.json --out draft.json
+python -m resume_match run --input examples/resume-match-case.json --sheet card.md
 uvicorn resume_match.iface.web:app --reload
 ```
+
+## Gates
+
+| Family | Checks | What it enforces |
+| --- | --- | --- |
+| G1 structure | 6 | summary length, evidence / reason / gap / probe / checkpoint shape |
+| G2 coverage | 3 | every blocking problem answered, every hit keyword has a row, every miss enters gaps |
+| G3 numbers | 3 | hit counts, score and verdict, years and education copied verbatim |
+| G4 evidence | 3 | keyword is a real hit, experience id belongs to that keyword, quote is a literal substring |
+| G5 actionable | 1 | checkpoints name a confirmation action |
+| G6 targeting | 2 | probes point at gap keywords, reasons carry a fact anchor |
+| G7 forbidden | 1 | no guarantee-of-hire or 100%-match wording |
 
 ## Author
 
