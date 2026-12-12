@@ -1,4 +1,5 @@
 """Stage-A contract tests for resume_match."""
+
 from __future__ import annotations
 
 import json

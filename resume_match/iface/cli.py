@@ -1,4 +1,5 @@
 """Typer command line for resume_match."""
+
 from __future__ import annotations
 
 import json
@@ -9,6 +10,13 @@ import typer
 from rich.console import Console
 
 from resume_match import __version__
+from resume_match.domain.ai_settings import (
+    apply_env,
+    clear_key,
+    probe_saved,
+    save_settings,
+    settings_view,
+)
 from resume_match.domain.engine import (
     CardNotFound,
     CaseValidationError,
@@ -19,10 +27,12 @@ from resume_match.domain.engine import (
     build_draft,
     confirm_card,
     load_case,
+    run_agent_card,
     run_card,
 )
 from resume_match.domain.facts import FactsError
 from resume_match.domain.model import ModelConfigError, ModelOutputError
+from resume_match.domain.plan import PlanError
 from resume_match.domain.store import Store
 
 app = typer.Typer(help="简历对照：B 端筛人，按证据给出匹配理由与待追问差距")
@@ -54,6 +64,7 @@ def run(
 ) -> None:
     """Call the runtime model, gate the output and persist the card."""
     try:
+        apply_env()
         case = load_case(input_path)
         result = run_card(case, store=Store())
     except (CaseValidationError, FactsError, json.JSONDecodeError, OSError) as exc:
@@ -79,6 +90,74 @@ def run(
         f"硬匹配分 {result['facts']['score']['total']}，结论 {result['facts']['score']['verdict']}"
     )
     console.print(f"门禁 {result['gate']['checks_count']} 项全部通过")
+
+
+@app.command()
+def agent(
+    input_path: Annotated[Path, typer.Option("--input", "-i", exists=True, dir_okay=False)],
+    sheet: Annotated[Path | None, typer.Option("--sheet", "-s", dir_okay=False)] = None,
+) -> None:
+    """Let the runtime model read evidence through tools, then submit the card."""
+    try:
+        apply_env()
+        case = load_case(input_path)
+        result = run_agent_card(case, store=Store())
+    except (CaseValidationError, FactsError, json.JSONDecodeError, OSError) as exc:
+        console.print(f"[red]输入无效：{exc}[/red]")
+        raise typer.Exit(2) from exc
+    except ModelConfigError as exc:
+        console.print(f"[red]模型未配置：{exc}[/red]")
+        raise typer.Exit(3) from exc
+    except (ModelOutputError, PlanError) as exc:
+        console.print(f"[red]模型输出或计划不合法：{exc}[/red]")
+        raise typer.Exit(4) from exc
+    except GateFailure as exc:
+        console.print(f"[red]门禁未通过：{', '.join(exc.gate['failed'])}[/red]")
+        raise typer.Exit(5) from exc
+    if sheet is not None:
+        sheet.parent.mkdir(parents=True, exist_ok=True)
+        sheet.write_text(result["markdown"], encoding="utf-8")
+    plan = result["record"]["payload"]["plan"]
+    console.print(f"[green]对照卡完成：{result['digests']['review_id']}[/green]")
+    console.print(
+        f"证据 {plan['step_count']} 步 / 工具 {plan['tool_calls']} 次：{', '.join(plan['tools'])}"
+    )
+    console.print(plan["explanation"])
+
+
+@app.command("settings-show")
+def settings_show() -> None:
+    """Show the saved BYOK configuration (key masked)."""
+    console.print(json.dumps(settings_view(), ensure_ascii=False, indent=2))
+
+
+@app.command("settings-set")
+def settings_set(
+    base_url: Annotated[str, typer.Option("--base-url")],
+    model: Annotated[str, typer.Option("--model")],
+    api_key: Annotated[str | None, typer.Option("--api-key")] = None,
+) -> None:
+    """Save endpoint, model and optional key to the local database."""
+    view = save_settings(base_url, model, api_key)
+    console.print(f"[green]已保存：{view['base_url']} / {view['model']}[/green]")
+
+
+@app.command("settings-clear")
+def settings_clear() -> None:
+    """Remove the saved API key."""
+    clear_key()
+    console.print("[green]Key 已清除[/green]")
+
+
+@app.command("settings-probe")
+def settings_probe() -> None:
+    """Send one minimal request to prove the saved key works."""
+    try:
+        result = probe_saved()
+    except ModelConfigError as exc:
+        console.print(f"[red]模型未配置：{exc}[/red]")
+        raise typer.Exit(3) from exc
+    console.print(f"[green]连通成功：{result}[/green]")
 
 
 @app.command()
@@ -121,7 +200,9 @@ def revise(
     except GateFailure as exc:
         console.print(f"[red]修订后门禁未通过：{', '.join(exc.gate['failed'])}[/red]")
         raise typer.Exit(5) from exc
-    console.print(f"[green]新版本：{result['digests']['review_id']}（v{result['version']}）[/green]")
+    console.print(
+        f"[green]新版本：{result['digests']['review_id']}（v{result['version']}）[/green]"
+    )
 
 
 @app.command()

@@ -1,4 +1,5 @@
 """Fixed vocabulary, weights and gate metadata for resume_match."""
+
 from __future__ import annotations
 
 ARTIFACT_KIND = "岗位经历证据对照卡"

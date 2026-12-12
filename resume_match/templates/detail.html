@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="section-head">
+  <div><p class="eyebrow">对照卡 · {{ record.review_id }}</p><h1>{{ output.summary[:40] }}…</h1></div>
+  <span class="badge">{{ record.status }} · v{{ record.version }}</span>
+</section>
+<section class="card"><h2>结论摘要</h2><p>{{ output.summary }}</p>
+  <div class="grid three"><div><b>必备命中</b><p>{{ facts.counts.must_hit }} / {{ facts.counts.must_total }}</p></div><div><b>加分命中</b><p>{{ facts.counts.nice_hit }} / {{ facts.counts.nice_total }}</p></div><div><b>硬匹配分 / 结论</b><p>{{ facts.score.total }} / {{ facts.score.verdict }}</p></div></div>
+</section>
+<section class="card"><h2>证据行</h2><table><thead><tr><th>关键词</th><th>经历</th><th>原文</th></tr></thead><tbody>
+  {% for row in output.evidence_rows %}<tr><td>{{ row.keyword }}</td><td>{{ row.exp_id }}</td><td>{{ row.quote }}</td></tr>{% endfor %}
+</tbody></table></section>
+<section class="card"><h2>匹配理由</h2><ul>{% for item in output.reasons %}<li>{{ item }}</li>{% endfor %}</ul></section>
+<section class="card"><h2>缺口</h2><table><thead><tr><th>关键词</th><th>等级</th><th>说明</th></tr></thead><tbody>
+  {% for row in output.gaps %}<tr><td>{{ row.keyword }}</td><td>{{ row.level }}</td><td>{{ row.detail }}</td></tr>{% endfor %}
+</tbody></table></section>
+<section class="grid two">
+  <article class="card"><h2>面试追问</h2><ul>{% for item in output.probes %}<li>{{ item }}</li>{% endfor %}</ul></article>
+  <article class="card"><h2>确认前核对</h2><ul>{% for item in output.checkpoints %}<li>{{ item }}</li>{% endfor %}</ul></article>
+</section>
+<section class="card"><h2>程序判定与证据</h2>
+  <p class="muted">{{ plan.explanation or "本稿由直连生成，无工具轨迹。" }}</p>
+  <table><thead><tr><th>问题码</th><th>严重度</th><th>细节</th></tr></thead><tbody>
+    {% for row in facts.problems %}<tr><td>{{ row.code }}</td><td>{{ row.severity }}</td><td>{{ row.detail }}</td></tr>{% endfor %}
+  </tbody></table>
+  <div class="result-line"><b>输入</b><span>{{ digests.input_sha256 }}</span></div>
+  <div class="result-line"><b>事实</b><span>{{ digests.facts_sha256 }}</span></div>
+  <div class="result-line"><b>终稿</b><span>{{ digests.final_sha256 }}</span></div>
+  {% if digests.plan_sha256 %}<div class="result-line"><b>计划</b><span>{{ digests.plan_sha256 }}</span></div>{% endif %}
+  <div class="inline"><form method="post" action="/reviews/{{ record.review_id }}/confirm"><button class="button primary" type="submit">确认定稿</button></form></div>
+</section>
+{% endblock %}

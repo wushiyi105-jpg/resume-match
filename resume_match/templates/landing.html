@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <p class="eyebrow">招聘筛选 · 证据对照</p>
+  <h1>先看原文证据，<br>再谈匹配与追问。</h1>
+  <p class="lede">
+    必备/加分关键词命中、学历年限与硬匹配分由程序算好；模型只负责用经历原文给出匹配理由、
+    缺口等级与面试追问，不得替候选人美化简历。
+  </p>
+  <div class="inline"><a class="button primary" href="/workbench">开始对照</a><a class="button" href="/method">看判定口径</a></div>
+</section>
+<section class="grid three">
+  <article class="card"><h2>证据可回放</h2><p>每个只读工具观察带 SHA256；确认时逐工具重放，任何改动直接 409。</p></article>
+  <article class="card"><h2>硬条件先判</h2><p>学历、年限、必备覆盖率与硬匹配分由程序锁定，模型改不动。</p></article>
+  <article class="card"><h2>缺口要追问</h2><p>必备缺口与加分缺口分级列出，追问必须能落到具体项目。</p></article>
+</section>
+<section class="card">
+  <div class="section-head"><h2>已生成的对照卡</h2><span class="badge">{{ summary.cards }} 份</span></div>
+  {% if records %}
+  <table><thead><tr><th>编号</th><th>状态</th><th>必备命中</th><th>硬匹配分</th><th>版本</th><th></th></tr></thead><tbody>
+    {% for row in records %}<tr><td>{{ row.review_id }}</td><td>{{ row.status }}</td><td>{{ row.must_hit }}</td><td>{{ row.score }}</td><td>v{{ row.version }}</td><td><a href="/reviews/{{ row.review_id }}">打开</a></td></tr>{% endfor %}
+  </tbody></table>
+  {% else %}<p class="muted">还没有对照卡。去工作台粘贴样例，模型会先查证据。</p>{% endif %}
+</section>
+{% endblock %}

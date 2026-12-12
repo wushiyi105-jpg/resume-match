@@ -2,7 +2,7 @@
 
 - 批次：`next40-20261210`
 - 任务 ID：`next40-21-resume-match-20261210`
-- 当前阶段：B（运行时模型已进入核心路径）
+- 当前阶段：C（Agent 工具循环 + BYOK + 七页 UI + 85 分自检）
 - 核心模型任务：结合岗位与经历证据选择匹配理由及需追问差距
 - 正式产物：岗位经历证据对照卡
 
@@ -39,6 +39,16 @@
 | 坏 JSON 或缺键 | 显式报错（Web 502 / CLI 4），不落库为成功 |
 | 门禁未通过 | 落库为 `gate_failed` 并抛出门禁明细，不当作完成 |
 | 已确认版本再修改 | 拒绝（409），只能确认新版本 |
+
+## Agent 工具循环（阶段 C）
+
+- 模型每步只能二选一：调用一个只读工具，或给出六键最终结论；未知工具与多余参数立即 409。
+- 7 个工具均只读事实切片：`resume_overview`、`job_detail`、`candidate_detail`、`keyword_detail`、
+  `experience_detail`、`gap_detail`、`source_lookup`；单次最多 5 步。
+- 最终结论要求至少两个不同工具成功过，且最终 JSON 键集精确；每步观察值附 `observation_sha256`。
+- 计划摘要 `{tool_version,step_limit,step_count,tool_calls,tools,trace,explanation}` 写入 payload 并计入
+  `plan_sha256`；确认时逐工具重放观察值与 SHA，不一致即 409。
+- BYOK 设置单行 SQLite 存储，API Key 用 nonce + SHA256 密钥流封印，界面只显示末四位；Web 与 CLI 共用。
 
 ## 当前证据
 

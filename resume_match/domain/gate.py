@@ -1,4 +1,5 @@
 """Seven families of gates that verify the model evidence card against program facts."""
+
 from __future__ import annotations
 
 from typing import Any
@@ -26,9 +27,7 @@ def _experiences(facts: dict[str, Any]) -> dict[str, dict[str, Any]]:
 
 
 def _hit_keywords(facts: dict[str, Any]) -> dict[str, list[str]]:
-    return {
-        row["keyword"]: row["evidence_ids"] for row in facts["must_rows"] if row["hit"]
-    }
+    return {row["keyword"]: row["evidence_ids"] for row in facts["must_rows"] if row["hit"]}
 
 
 def _missed_must(facts: dict[str, Any]) -> list[str]:
@@ -129,9 +128,7 @@ def check_output(output: dict[str, Any], facts: dict[str, Any]) -> dict[str, Any
         LIMITS["checkpoint_min"] <= len(checkpoints) <= LIMITS["checkpoint_max"]
         and all(
             isinstance(item, str)
-            and LIMITS["checkpoint_text_min"]
-            <= len(item.strip())
-            <= LIMITS["checkpoint_text_max"]
+            and LIMITS["checkpoint_text_min"] <= len(item.strip()) <= LIMITS["checkpoint_text_max"]
             for item in checkpoints
         ),
         f"items={len(checkpoints)}",
@@ -153,9 +150,7 @@ def check_output(output: dict[str, Any], facts: dict[str, Any]) -> dict[str, Any
     }
     missing_evidence = sorted(set(hits) - evidence_keys)
     _check(checks, "G2-2", "命中必备项都有证据行", not missing_evidence, ",".join(missing_evidence))
-    gap_keys = {
-        _texts(item.get("keyword")).strip() for item in gaps if isinstance(item, dict)
-    }
+    gap_keys = {_texts(item.get("keyword")).strip() for item in gaps if isinstance(item, dict)}
     uncovered = sorted(set(_missed_must(facts)) - gap_keys)
     _check(checks, "G2-3", "未命中必备项进入缺口", not uncovered, ",".join(uncovered))
 
@@ -241,9 +236,7 @@ def check_output(output: dict[str, Any], facts: dict[str, Any]) -> dict[str, Any
     _check(checks, "G6-2", "匹配理由须有事实锚点", not reason_bad, ",".join(reason_bad))
 
     # G7 forbidden
-    forbid_blob = summary + " " + " ".join(
-        _texts(item) for item in reasons + probes + checkpoints
-    )
+    forbid_blob = summary + " " + " ".join(_texts(item) for item in reasons + probes + checkpoints)
     hits_forbidden = [phrase for phrase in FORBIDDEN_PHRASES if phrase in forbid_blob]
     _check(checks, "G7-1", "禁用话术", not hits_forbidden, ",".join(hits_forbidden))
 

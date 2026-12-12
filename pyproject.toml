@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "resume_match"
-version = "0.2.0"
+version = "0.4.0"
 description = "简历对照：关键词/年限/学历硬匹配打分，模型产出岗位经历证据对照卡"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -47,3 +47,4 @@ select = ["E", "F", "I", "UP", "B"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["resume_match"]
+

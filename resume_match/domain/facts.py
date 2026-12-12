@@ -1,4 +1,5 @@
 """Deterministic hard-match scoring, evidence indexing and problem detection."""
+
 from __future__ import annotations
 
 import re
@@ -94,9 +95,7 @@ def _candidate(raw: Any) -> dict[str, Any]:
         "candidate_id": _text(_require(raw, "candidate_id", "candidate"), "candidate.id"),
         "name": _text(_require(raw, "name", "candidate"), "candidate.name"),
         "years": _int(_require(raw, "years", "candidate"), "candidate.years", 0, 50),
-        "education": _education(
-            _require(raw, "education", "candidate"), "candidate.education"
-        ),
+        "education": _education(_require(raw, "education", "candidate"), "candidate.education"),
         "current_title": _text(
             _require(raw, "current_title", "candidate"), "candidate.current_title"
         ),
@@ -119,9 +118,7 @@ def _experience(raw: Any, index: int) -> dict[str, Any]:
         "title": _text(_require(raw, "title", label), f"{label}.title"),
         "start": _period(_require(raw, "start", label), f"{label}.start"),
         "end": _period(_require(raw, "end", label), f"{label}.end"),
-        "skills": _str_list(
-            _require(raw, "skills", label), f"{label}.skills", allow_empty=True
-        ),
+        "skills": _str_list(_require(raw, "skills", label), f"{label}.skills", allow_empty=True),
         "achievement": _text(_require(raw, "achievement", label), f"{label}.achievement"),
     }
 
@@ -216,9 +213,7 @@ def _problems(
                 "code": "B-YEARS",
                 "severity": "阻断",
                 "anchor": "YEARS",
-                "detail": (
-                    f"候选人 {candidate['years']} 年经验低于岗位要求 {job['min_years']} 年"
-                ),
+                "detail": (f"候选人 {candidate['years']} 年经验低于岗位要求 {job['min_years']} 年"),
                 "basis": f"年限差为 {score['years_gap']} 年",
                 "token": "年限不达标",
             }

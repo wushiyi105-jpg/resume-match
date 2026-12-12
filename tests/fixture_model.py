@@ -1,4 +1,5 @@
 """Build a gate-passing synthetic evidence card from deterministic facts."""
+
 from __future__ import annotations
 
 from typing import Any

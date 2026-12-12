@@ -1,4 +1,5 @@
 """Deterministic facts tests: keyword hits, scoring, gates and problem codes."""
+
 from __future__ import annotations
 
 import copy

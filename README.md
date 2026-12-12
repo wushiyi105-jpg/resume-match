@@ -8,9 +8,10 @@ B 端筛人，非 C 端改简历。本仓从「HR/招聘」场景的独立任务
 
 ## 当前阶段
 
-阶段 B：运行时模型已进入核心路径。`POST /cards` / `python -m resume_match run` 会真实调用
-OpenAI 兼容端点，输出经 19 项门禁校验后落库；无模型配置、超时、非 2xx、坏 JSON、越权引用
-都会显式失败，不会伪造成功。
+阶段 C：七页 Web、运行时 Agent 工具循环、BYOK 设置、确认重放与 19 项门禁全部就绪。
+`POST /agent/cards` / `python -m resume_match agent` 会先调用模型选择只读工具取证（总览、关键词、
+经历、缺口、来源），再输出六键结论；`POST /cards` / `run` 保留同步单请求路径。无模型配置、超时、
+非 2xx、坏 JSON、越权引用都会显式失败，不会伪造成功。
 
 ## 核心模型任务
 
@@ -41,22 +42,29 @@ pip install -e ".[dev]"
 # 1. 只校验输入，写草稿
 python -m resume_match intake --input examples/resume-match-case.json --out draft.json
 
-# 2. 配置模型端点后跑正式对照卡
+# 2. 配置模型端点后跑正式对照卡（可用 settings-set 写入 BYOK，免环境变量）
 export LLM_BASE_URL=https://your-endpoint/v1
 export LLM_MODEL=your-model
 export LLM_API_KEY=...
 python -m resume_match run --input examples/resume-match-case.json --sheet card.md
 
+# 2b. 让模型先读工具再出结论（推荐）
+python -m resume_match agent --input examples/resume-match-case.json --sheet card.md
+
 # 3. Web 工作台
 uvicorn resume_match.iface.web:app --reload
 ```
 
-CLI 共 8 个命令：`intake` / `run` / `show` / `export` / `revise` / `confirm` / `history` / `doctor`。
+CLI 共 12 个命令：`intake` / `run` / `agent` / `show` / `export` / `revise` / `confirm` / `history` /
+`doctor` / `settings-show` / `settings-set` / `settings-clear`（另有 `settings-probe`）。
 退出码：2 输入无效、3 模型未配置、4 模型输出不合法、5 门禁未通过。
 
-Web 端点：`GET /`、`POST /intake`、`POST /cards`、`GET /cards`、`GET /cards/{id}`、
-`GET /cards/{id}/card`、`GET /cards/{id}/sheet`、`POST /cards/{id}/edits`、
-`POST /cards/{id}/confirm`、`GET /sample`、`GET /healthz`。
+Web 端点：七页 `/`、`/workbench`、`/reviews/{id}`、`/method`、`/assistant`、`/settings`、`/about`，
+以及 `POST /intake`、`POST /cards`、`GET /cards`、`GET /cards/{id}`、`GET /cards/{id}/card`、
+`GET /cards/{id}/sheet`、`POST /cards/{id}/edits`、`POST /cards/{id}/confirm`、`POST /agent/cards`、
+`GET|POST|DELETE /api/settings`、`POST /api/settings/probe`、`GET /sample`、`GET /healthz`。
+Agent 工具共 7 个、单次最多 5 步：`resume_overview`、`job_detail`、`candidate_detail`、
+`keyword_detail`、`experience_detail`、`gap_detail`、`source_lookup`。
 
 ## 19 项门禁
 

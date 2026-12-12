@@ -1,4 +1,5 @@
 """Markdown rendering for the resume evidence card."""
+
 from __future__ import annotations
 
 from typing import Any
@@ -111,9 +112,13 @@ def render_sheet(
             lines.append(f"| {_cell(row['keyword'])} | 未命中 | - | 经历中未出现该关键词 |")
     if facts["nice_rows"]:
         lines.append("")
-        lines.append("加分项命中情况：" + "、".join(
-            f"{row['keyword']}={'命中' if row['hit'] else '未命中'}" for row in facts["nice_rows"]
-        ))
+        lines.append(
+            "加分项命中情况："
+            + "、".join(
+                f"{row['keyword']}={'命中' if row['hit'] else '未命中'}"
+                for row in facts["nice_rows"]
+            )
+        )
 
     lines.append("")
     lines.append("## 5. 规则命中清单")

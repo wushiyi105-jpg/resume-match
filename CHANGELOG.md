@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.0 - 2026-12-12
+
+- 阶段 C：新增 Agent 工具循环，7 个只读工具、5 步上限、tool-or-final、观察值 SHA 与确认重放。
+- 新增 `run_agent_card` 与 `POST /agent/cards`；确认时重算计划摘要、逐工具重放并重跑 19 项门禁。
+- 新增 BYOK 设置（`domain/ai_settings.py`）：单行 SQLite、nonce 封印、末四位掩码、Web/CLI 共用。
+- 新增七页 Web（落地/工作台/详情/方法/助手/设置/可靠性）、静态资源与 9 张截图。
+- CLI 新增 `agent` 与 `settings-show/set/clear/probe`，共 12 命令。
+- 新增 `tests/test_agent.py` 9 例（总 106 例）；CI 新增 agent evidence artifact。
+
 ## 0.2.0 - 2026-12-11
 
 - 阶段 B：接入运行时模型，产出「岗位经历证据对照卡」。
