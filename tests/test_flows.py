@@ -195,8 +195,7 @@ def test_web_intake_rejects_empty_sources() -> None:
 def test_web_workbench_shows_kpis(db: Path) -> None:
     response = client.get("/")
     assert response.status_code == 200
-    assert "门禁项" in response.text
-    assert "19" in response.text
+    assert "19 项门禁" in response.text
 
 
 def test_web_create_and_read_card(
