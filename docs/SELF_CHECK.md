@@ -8,7 +8,7 @@
 | BYOK | 10 | SQLite 单行、nonce 封印、末四位、Web/CLI 共用 | 10 |
 | 可靠性设计 | 15 | 19 门禁、tool-or-final、四层摘要、确认重放、防篡改 409 | 15 |
 | 文档 | 10 | README、AI_CAPABILITIES、PAGES、SELF_CHECK、CHANGELOG | 9 |
-| 工程与测试 | 10 | 106 例双版本 CI、ruff、合成证据 | 9 |
+| 工程与测试 | 10 | 107 例双版本 CI、ruff、合成证据 | 9 |
 | 差异化 | 5 | 关键词必须落到经历原文做证据，缺口转面试追问 | 5 |
 | 合计 | 100 | | 98 |
 
