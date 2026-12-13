@@ -9,7 +9,7 @@ description = "简历对照：关键词/年限/学历硬匹配打分，模型产
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
-authors = [{ name = "大钊 · 17382987315" }]
+authors = [{ name = "Lucian Vale", email = "LoretaKlohs@outlook.com" }]
 dependencies = [
   "fastapi>=0.115,<1",
   "uvicorn>=0.30,<1",
@@ -47,4 +47,3 @@ select = ["E", "F", "I", "UP", "B"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["resume_match"]
-

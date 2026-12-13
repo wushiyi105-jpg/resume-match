@@ -53,4 +53,4 @@ uvicorn resume_match.iface.web:app --reload
 
 ## Author
 
-Dazhao · GitHub @wushiyi105-jpg · 17382987315
+Lucian Vale · GitHub @wushiyi105-jpg · LoretaKlohs@outlook.com
