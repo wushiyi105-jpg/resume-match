@@ -11,7 +11,6 @@ from rich.console import Console
 
 from resume_match import __version__
 from resume_match.domain.ai_settings import (
-    apply_env,
     clear_key,
     probe_saved,
     save_settings,
@@ -64,7 +63,6 @@ def run(
 ) -> None:
     """Call the runtime model, gate the output and persist the card."""
     try:
-        apply_env()
         case = load_case(input_path)
         result = run_card(case, store=Store())
     except (CaseValidationError, FactsError, json.JSONDecodeError, OSError) as exc:
@@ -99,7 +97,6 @@ def agent(
 ) -> None:
     """Let the runtime model read evidence through tools, then submit the card."""
     try:
-        apply_env()
         case = load_case(input_path)
         result = run_agent_card(case, store=Store())
     except (CaseValidationError, FactsError, json.JSONDecodeError, OSError) as exc:

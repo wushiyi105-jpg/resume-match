@@ -115,7 +115,10 @@
     <h2>摘要</h2>
     <p>输入：<code>{{ digests.input_sha256 }}</code></p>
     <p>事实：<code>{{ digests.facts_sha256 }}</code></p>
+    {% if digests.original_output_sha256 %}<p>原模型稿：<code>{{ digests.original_output_sha256 }}</code></p>{% endif %}
+    {% if digests.model_output_sha256 %}<p>模型输出：<code>{{ digests.model_output_sha256 }}</code></p>{% endif %}
     <p>成稿：<code>{{ digests.final_sha256 }}</code></p>
+    <p>阶段：{{ stage }} · 是否编辑：{{ "是" if edited else "否" }} · 编辑次数：{{ edit_log|length }}</p>
     <p class="muted">关键词命中、年限差、学历层级差与硬匹配分由程序计算；确认前会重算摘要，篡改会被拦截。</p>
   </section>
 </main>

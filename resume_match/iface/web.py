@@ -13,7 +13,6 @@ from fastapi.templating import Jinja2Templates
 
 from resume_match import __version__
 from resume_match.domain.ai_settings import (
-    apply_env,
     clear_key,
     probe_saved,
     save_settings,
@@ -65,6 +64,10 @@ def _record_json(record: dict[str, Any]) -> dict[str, Any]:
         "output": record["payload"]["output"],
         "gate": record["payload"]["gate"],
         "facts": record["payload"]["facts"],
+        "stage": record["payload"].get("stage", "base"),
+        "edited": record["payload"].get("edited", False),
+        "edit_log": record["payload"].get("edit_log", []),
+        "model_meta": record["payload"].get("model_meta", {}),
         "markdown": record["markdown"],
     }
 
@@ -177,7 +180,6 @@ def probe_settings() -> dict[str, Any]:
 
 @app.post("/agent/cards")
 def create_agent_card(case: dict[str, Any]) -> dict[str, Any]:
-    apply_env()
     try:
         result = run_agent_card(case, store=Store())
     except (CaseValidationError, FactsError) as exc:
@@ -229,6 +231,10 @@ def review_detail(request: Request, review_id: str) -> HTMLResponse:
             "gate": payload["gate"],
             "plan": payload.get("plan") or {},
             "digests": payload["digests"],
+            "stage": payload.get("stage", "base"),
+            "edited": payload.get("edited", False),
+            "edit_log": payload.get("edit_log", []),
+            "model_meta": payload.get("model_meta", {}),
         },
     )
 
@@ -318,6 +324,10 @@ def card_detail(request: Request, review_id: str) -> HTMLResponse:
             "facts": payload["facts"],
             "gate": payload["gate"],
             "digests": payload["digests"],
+            "stage": payload.get("stage", "base"),
+            "edited": payload.get("edited", False),
+            "edit_log": payload.get("edit_log", []),
+            "model_meta": payload.get("model_meta", {}),
         },
     )
 

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import os
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
@@ -58,25 +57,6 @@ class ModelConfig:
     model: str
     api_key: str
     timeout_seconds: float = 30.0
-
-    @classmethod
-    def from_env(cls) -> ModelConfig:
-        base_url = os.environ.get("LLM_BASE_URL", "").strip()
-        model = os.environ.get("LLM_MODEL", "").strip()
-        api_key = os.environ.get("LLM_API_KEY", "").strip()
-        if not base_url or not model:
-            raise ModelConfigError("LLM_BASE_URL and LLM_MODEL must be configured")
-        raw_timeout = os.environ.get("LLM_TIMEOUT_SECONDS", "30").strip() or "30"
-        try:
-            timeout = float(raw_timeout)
-        except ValueError as exc:
-            raise ModelConfigError("LLM_TIMEOUT_SECONDS must be numeric") from exc
-        return cls(
-            base_url=base_url.rstrip("/"),
-            model=model,
-            api_key=api_key,
-            timeout_seconds=timeout,
-        )
 
 
 def build_messages(facts: dict[str, Any]) -> list[dict[str, str]]:
@@ -137,14 +117,14 @@ class HttpTransport:
             {"model": self.config.model, "messages": messages, "temperature": 0},
             ensure_ascii=False,
         ).encode("utf-8")
+        headers = {"Content-Type": "application/json"}
+        if self.config.api_key.strip():
+            headers["Authorization"] = f"Bearer {self.config.api_key.strip()}"
         request = urllib.request.Request(
             f"{self.config.base_url}/chat/completions",
             data=body,
             method="POST",
-            headers={
-                "Content-Type": "application/json",
-                "Authorization": f"Bearer {self.config.api_key}",
-            },
+            headers=headers,
         )
         self.requests += 1
         try:
@@ -166,9 +146,16 @@ class HttpTransport:
         return parse_envelope(envelope)
 
 
+def resolve_config() -> ModelConfig:
+    """Resolve the effective configuration at call time, never from cached env."""
+    from resume_match.domain.ai_settings import effective_config
+
+    return effective_config()
+
+
 def probe_model(config: ModelConfig | None = None) -> dict[str, Any]:
     """Send the smallest possible chat call to prove the saved key works."""
-    config = config or ModelConfig.from_env()
+    config = config or resolve_config()
     transport = HttpTransport(config)
     raw = transport.complete([{"role": "user", "content": 'Return JSON {"ok": true} only.'}])
     return {"status": "ok", "requests": transport.requests, "reply_keys": sorted(raw)}

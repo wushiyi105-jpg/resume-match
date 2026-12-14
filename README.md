@@ -80,8 +80,10 @@ Agent 工具共 7 个、单次最多 5 步：`resume_overview`、`job_detail`、
 
 ## 数据与存储
 
-SQLite 表 `cards`，按 `case_id + input_sha256` 递增版本；校验和覆盖输入、事实、模型输出与门禁结果，
-确认时重算，篡改会被拦截。数据库路径由 `RESUME_MATCH_DB` 指定，默认 `build/resume-match.sqlite3`。
+SQLite 表 `cards`，按 `case_id + input_sha256` 递增版本；摘要覆盖输入、完整事实、原模型稿、模型输出、
+当前输出、门禁、Agent 计划、阶段、编辑日志与模型元信息。确认时从原始 case 重建事实、重放工具、
+重渲染 Markdown 并逐项比对，篡改会被拦截。数据库路径由 `RESUME_MATCH_DB` 指定，默认
+`build/resume-match.sqlite3`。
 
 ## 目录
 

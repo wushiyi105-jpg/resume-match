@@ -20,11 +20,16 @@
 </section>
 <section class="card"><h2>程序判定与证据</h2>
   <p class="muted">{{ plan.explanation or "本稿由直连生成，无工具轨迹。" }}</p>
+  <table><thead><tr><th>阶段</th><th>是否编辑</th><th>编辑次数</th></tr></thead><tbody>
+    <tr><td>{{ stage }}</td><td>{{ "是" if edited else "否" }}</td><td>{{ edit_log|length }}</td></tr>
+  </tbody></table>
   <table><thead><tr><th>问题码</th><th>严重度</th><th>细节</th></tr></thead><tbody>
     {% for row in facts.problems %}<tr><td>{{ row.code }}</td><td>{{ row.severity }}</td><td>{{ row.detail }}</td></tr>{% endfor %}
   </tbody></table>
   <div class="result-line"><b>输入</b><span>{{ digests.input_sha256 }}</span></div>
   <div class="result-line"><b>事实</b><span>{{ digests.facts_sha256 }}</span></div>
+  {% if digests.original_output_sha256 %}<div class="result-line"><b>原模型稿</b><span>{{ digests.original_output_sha256 }}</span></div>{% endif %}
+  {% if digests.model_output_sha256 %}<div class="result-line"><b>模型输出</b><span>{{ digests.model_output_sha256 }}</span></div>{% endif %}
   <div class="result-line"><b>终稿</b><span>{{ digests.final_sha256 }}</span></div>
   {% if digests.plan_sha256 %}<div class="result-line"><b>计划</b><span>{{ digests.plan_sha256 }}</span></div>{% endif %}
   <div class="inline"><form method="post" action="/reviews/{{ record.review_id }}/confirm"><button class="button primary" type="submit">确认定稿</button></form></div>

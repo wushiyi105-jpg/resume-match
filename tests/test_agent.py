@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 
 from resume_match.domain.ai_settings import (
     apply_env,
+    effective_config,
     save_settings,
     seal,
     settings_view,
@@ -135,18 +136,25 @@ def test_confirm_replays_tools_and_rejects_tamper(model_state, model_server, tmp
         confirm_card(result["digests"]["review_id"], store=Store(db))
 
 
-def test_byok_seal_save_and_apply_env(tmp_path, monkeypatch):
+def test_byok_seal_save_and_effective_config(tmp_path, monkeypatch):
     monkeypatch.setenv("RESUME_MATCH_DB", str(tmp_path / "settings.sqlite3"))
     monkeypatch.setenv("RESUME_MATCH_SETTINGS_SECRET", "unit-test-secret")
+    monkeypatch.delenv("LLM_BASE_URL", raising=False)
+    monkeypatch.delenv("LLM_MODEL", raising=False)
+    monkeypatch.delenv("LLM_API_KEY", raising=False)
     token = seal("sk-unit-12345678")
     assert unseal(token) == "sk-unit-12345678"
     view = save_settings("https://api.example.com/v1", "glm-4.6", "sk-unit-12345678")
     assert view["key_masked"].endswith("5678")
     assert "sk-unit" not in json.dumps(settings_view(), ensure_ascii=False)
-    apply_env()
+    config = effective_config()
+    assert config.base_url == "https://api.example.com/v1"
+    assert config.model == "glm-4.6"
+    assert config.api_key == "sk-unit-12345678"
     import os
 
-    assert os.environ["LLM_API_KEY"] == "sk-unit-12345678"
+    apply_env()
+    assert "LLM_API_KEY" not in os.environ
 
 
 def test_seven_pages_and_static(tmp_path, monkeypatch):

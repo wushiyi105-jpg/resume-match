@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.1 - 2026-12-15
+
+- RM-R1：确认前从原始 case 重建 draft/facts/gate，核对完整 facts 正文、原模型稿/模型稿摘要、编辑日志和 Markdown 字节；编辑保留 Agent 计划与原模型稿，记录逐字段 before/after 与前后摘要。
+- RM-R2：模型配置改为每次实时逐字段解析，非空外部环境优先；停止全局环境注入；清空 Key 后不再续用旧 Bearer，也不删除显式外部 Key。
+- RM-R3：新增 `tests/test_hardening.py` 与 `tests/test_evidence.py`，用 loopback 合成 HTTP 生成 15 个核心证据文件、manifest 和单字节篡改校验。
+
 ## 0.4.0 - 2026-12-12
 
 - 阶段 C：新增 Agent 工具循环，7 个只读工具、5 步上限、tool-or-final、观察值 SHA 与确认重放。
