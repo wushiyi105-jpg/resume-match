@@ -24,15 +24,24 @@ SYSTEM_PROMPT = """你是一名招聘筛选助手，服务对象是 HR 与用人
    - exp_id 必须取该项 evidence_ids 中的一个；
    - quote（{qmin}-{qmax} 字）必须是该条经历 achievement 的原文连续片段，逐字照抄；
      不得改写、不得拼接、不得跨经历引用。
-4. reasons {rmin}-{rmax} 条，每条 {rtmin}-{rtmax} 字，必须引用命中关键词，
-   或写出「N 年」「学历」原文。
+4. reasons {rmin}-{rmax} 条，每条 {rtmin}-{rtmax} 字，必须逐字引用一个命中必备项关键词，
+   或逐字写出「N 年」「学历」原文；不要只写近义词或泛指，也不要把 Power BI、A/B 测试、
+   英文汇报等加分项当作唯一锚点。
 5. gaps 必须覆盖全部未命中的必备项（level 写「必备」）与未命中的加分项（level 写「加分」），
    每条键固定为 keyword、level、detail，detail {gtmin}-{gtmax} 字说明缺口。
-6. probes {pmin}-{pmax} 条，每条 {ptmin}-{ptmax} 字，以问号结尾，且指向 gaps 里的关键词，
-   用于面试追问；不得凭空编造经历。
-7. checkpoints {cmin}-{cmax} 条，每条 {ctmin}-{ctmax} 字，写需要 HR 或用人经理确认的动作。
+6. probes {pmin}-{pmax} 条，每条 {ptmin}-{ptmax} 字，必须以问号结尾，不得以句号结尾；
+   如果要补充例子，也必须放进问句里，例如「……请举一个具体例子？」。条数尽量等于 gaps 条数
+   （最多 4 条），每条对应一个不同的 gap keyword，并逐字包含该 keyword 的完整字符串
+   （例如 gap 是「数据可视化」，就必须写「数据可视化」，不能只写「可视化」或近义词）；
+   不得添加与 gaps 无关的额外追问，用于面试追问，不得凭空编造经历。
+7. checkpoints {cmin}-{cmax} 条，每条 {ctmin}-{ctmax} 字，写需要 HR 或用人经理确认的动作；
+   每条必须逐字包含以下动作词之一：确认、核实、核对、复核、验证、回访、致电、面谈，
+   不要只写「评估」「判断」「安排」等没有确认动作的词。
 8. 禁止出现：{forbidden}。
-9. 不得承诺录用结果，不得把未命中项写成命中，不得遗漏阻断问题。"""
+9. 不得承诺录用结果，不得把未命中项写成命中，不得遗漏阻断问题。
+10. summary 或 gaps 必须逐字包含 facts.problems 中每个 severity 为「阻断」的 token
+   （例如「学历不达标」「年限不达标」「必备项缺口」）；不能只写「学历与年限为阻断项」。
+11. 不要只输出解释或 Markdown，只输出一个 JSON 对象；如果还有下一步，也只输出当前这一步。"""
 
 
 class ModelConfigError(RuntimeError):
@@ -112,7 +121,9 @@ class HttpTransport:
         self.config = config
         self.requests = 0
 
-    def complete(self, messages: list[dict[str, str]]) -> dict[str, Any]:
+    def complete(
+        self, messages: list[dict[str, str]], *, allow_trailing: bool = False
+    ) -> dict[str, Any]:
         body = json.dumps(
             {"model": self.config.model, "messages": messages, "temperature": 0},
             ensure_ascii=False,
@@ -143,7 +154,7 @@ class HttpTransport:
             envelope = json.loads(raw.decode("utf-8"))
         except (UnicodeDecodeError, json.JSONDecodeError) as exc:
             raise ModelOutputError("model response is not JSON") from exc
-        return parse_envelope(envelope)
+        return parse_envelope(envelope, allow_trailing=allow_trailing)
 
 
 def resolve_config() -> ModelConfig:
@@ -161,7 +172,7 @@ def probe_model(config: ModelConfig | None = None) -> dict[str, Any]:
     return {"status": "ok", "requests": transport.requests, "reply_keys": sorted(raw)}
 
 
-def parse_envelope(envelope: Any) -> dict[str, Any]:
+def parse_envelope(envelope: Any, *, allow_trailing: bool = False) -> dict[str, Any]:
     if not isinstance(envelope, dict):
         raise ModelOutputError("envelope must be an object")
     choices = envelope.get("choices")
@@ -176,8 +187,12 @@ def parse_envelope(envelope: Any) -> dict[str, Any]:
         text = text.strip("`")
         if text.startswith("json"):
             text = text[4:]
+        text = text.strip()
     try:
-        parsed = json.loads(text)
+        if allow_trailing:
+            parsed, _ = json.JSONDecoder().raw_decode(text)
+        else:
+            parsed = json.loads(text)
     except json.JSONDecodeError as exc:
         raise ModelOutputError(f"model content is not JSON: {exc}") from exc
     if not isinstance(parsed, dict):

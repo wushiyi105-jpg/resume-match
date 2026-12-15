@@ -138,6 +138,20 @@ def test_confirm_is_idempotent(model_server: str, model_state: ModelState, db: P
     assert first["updated_at"] == second["updated_at"]
 
 
+def test_cli_export_preserves_lf_and_markdown_bytes(
+    model_server: str, model_state: ModelState, db: Path, tmp_path: Path
+) -> None:
+    result = _run(model_server, model_state, db)
+    out = tmp_path / "exported.md"
+    exported = runner.invoke(
+        cli_app, ["export", result["digests"]["review_id"], "-o", str(out)]
+    )
+    assert exported.exit_code == 0, exported.output
+    raw = out.read_bytes()
+    assert raw == result["markdown"].encode("utf-8")
+    assert b"\r\n" not in raw
+
+
 def test_tampered_payload_is_detected(model_server: str, model_state: ModelState, db: Path) -> None:
     result = _run(model_server, model_state, db)
     review_id = result["digests"]["review_id"]
@@ -162,6 +176,21 @@ def test_cli_intake_writes_draft(tmp_path: Path) -> None:
     draft = json.loads(out.read_text(encoding="utf-8"))
     assert draft["status"] == "model_pending"
     assert draft["hard_fact_summary"]["must_hit"] == 4
+
+
+def test_cli_agent_invalid_input_does_not_create_db(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    case = sample_case()
+    case["facts"].pop("experiences")
+    input_path = tmp_path / "invalid.json"
+    input_path.write_text(json.dumps(case, ensure_ascii=False), encoding="utf-8")
+    db = tmp_path / "invalid.sqlite3"
+    monkeypatch.setenv("RESUME_MATCH_DB", str(db))
+    result = runner.invoke(cli_app, ["agent", "-i", str(input_path)])
+    assert result.exit_code == 2
+    assert "输入无效" in result.output
+    assert not db.exists()
 
 
 def test_cli_run_requires_model_config(db: Path, monkeypatch: pytest.MonkeyPatch) -> None:

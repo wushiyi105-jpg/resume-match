@@ -61,10 +61,11 @@ def _decision(step: Any, index: int) -> dict[str, Any]:
         expected = {"action", "tool", "args", "reason"}
     else:
         expected = {"action", "output", "reason"}
-    extra = [key for key in step if key not in expected]
     missing = [key for key in expected if key not in step]
-    if missing or extra:
-        raise PlanError(f"step {index} {action} keys must be exactly {sorted(expected)}")
+    if missing:
+        raise PlanError(f"step {index} {action} missing keys {sorted(missing)}")
+    # Extra metadata keys (for example reason_note) are ignored; only the
+    # protocol fields above are persisted and replayed.
     if not isinstance(step["reason"], str) or not step["reason"].strip():
         raise PlanError(f"step {index} reason must be a non-empty string")
     if action == "tool" and not isinstance(step["args"], dict):

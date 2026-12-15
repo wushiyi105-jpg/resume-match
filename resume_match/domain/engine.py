@@ -27,7 +27,7 @@ from resume_match.domain.plan import (
 )
 from resume_match.domain.plan import run_agent_plan as _run_agent_plan
 from resume_match.domain.render import render_sheet
-from resume_match.domain.spec import ARTIFACT_KIND, MODEL_TASK, OUTPUT_KEYS
+from resume_match.domain.spec import ARTIFACT_KIND, CONFIRM_WORDS, MODEL_TASK, OUTPUT_KEYS
 from resume_match.domain.store import Store
 from resume_match.domain.tools import TOOL_STEP_LIMIT
 
@@ -346,16 +346,31 @@ def run_agent_card(
         def default_decide(state: dict[str, Any], trace: list[dict[str, Any]]) -> dict[str, Any]:
             tools = json.dumps(state["tools"], ensure_ascii=False)
             history = json.dumps(trace, ensure_ascii=False, default=str)
+            gap_keywords = "、".join(row["keyword"] for row in facts["gaps"]) or "（无）"
+            hit_keywords = (
+                "、".join(row["keyword"] for row in facts["must_rows"] if row["hit"]) or "（无）"
+            )
             instruction = (
                 "你可以调用只读工具读取岗位与经历证据，然后一次性给出对照卡。每步只输出 JSON：\n"
                 '调用工具：{"action":"tool","tool":"工具名","args":{...},"reason":"为什么查"}\n'
                 '给出终稿：{"action":"final","output":{六个键},"reason":"结论"}\n'
                 f"可用工具：{tools}\n已执行步骤：{history}\n"
+                "工具参数必须严格按以下约定，不能猜字段：resume_overview、job_detail、"
+                "candidate_detail、gap_detail 无参数，args 必须是 {}；keyword_detail 只传 "
+                '{"keyword":"SQL"}；experience_detail 只传 {"exp_id":"E01"}，一次一个，'
+                '不能传数组；source_lookup 只传 {"source_id":"S1"}。'
                 f"第 {state['step']} 步，最多 {TOOL_STEP_LIMIT} 步。"
                 "至少调用两个不同工具，再给终稿；终稿必须通过全部确定性门禁。"
+                f"\n终稿自检：probes 每条必须逐字包含以下缺口关键词之一：{gap_keywords}；"
+                "reasons 每条必须逐字包含以下命中必备关键词之一，或「N 年」/学历原文："
+                f"{hit_keywords}。注意 Power BI、英文汇报等加分项不算必备锚点；"
+                "summary 或 gaps 必须逐字包含 facts.problems 中每个阻断 token。"
+                f"checkpoints 每条必须含确认动作词之一：{'、'.join(CONFIRM_WORDS)}。"
+                "probes 不要添加与缺口无关的额外问题。"
             )
             return transport.complete(
-                build_messages(facts) + [{"role": "user", "content": instruction}]
+                build_messages(facts) + [{"role": "user", "content": instruction}],
+                allow_trailing=True,
             )
 
         decide_fn = default_decide

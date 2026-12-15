@@ -8,7 +8,7 @@ from collections.abc import Callable
 from typing import Any
 
 TOOL_VERSION = "1.0"
-TOOL_STEP_LIMIT = 5
+TOOL_STEP_LIMIT = 8
 
 
 class ToolError(ValueError):

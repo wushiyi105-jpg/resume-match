@@ -90,7 +90,13 @@ def test_agent_http_happy_path_and_plan_digest(model_state, model_server, tmp_pa
     case = sample_case()
     output = valid_output(build_facts(case))
     model_state.enqueue(
-        {"action": "tool", "tool": "resume_overview", "args": {}, "reason": "先看总览"}
+        {
+            "action": "tool",
+            "tool": "resume_overview",
+            "args": {},
+            "reason": "先看总览",
+            "reason_note": "允许模型附带无害元数据",
+        }
     )
     model_state.enqueue(
         {
@@ -100,7 +106,9 @@ def test_agent_http_happy_path_and_plan_digest(model_state, model_server, tmp_pa
             "reason": "看必备命中",
         }
     )
-    model_state.enqueue({"action": "final", "output": output, "reason": "组织理由"})
+    model_state.enqueue(
+        {"action": "final", "output": output, "reason": "组织理由", "debug": "ignored"}
+    )
     db = tmp_path / "agent.sqlite3"
     result = run_agent_card(case, transport=HttpTransport(_config(model_server)), store=Store(db))
     plan = result["record"]["payload"]["plan"]

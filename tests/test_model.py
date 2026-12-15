@@ -50,6 +50,19 @@ def test_parse_envelope_fenced_json() -> None:
     content = "```json\n" + json.dumps(payload, ensure_ascii=False) + "\n```"
     envelope_obj["choices"][0]["message"]["content"] = content
     assert parse_envelope(envelope_obj) == payload
+    assert parse_envelope(envelope_obj, allow_trailing=True) == payload
+
+
+def test_parse_envelope_allows_trailing_records_only_when_requested() -> None:
+    first = {"action": "tool", "tool": "resume_overview", "args": {}, "reason": "总览"}
+    second = {"action": "tool", "tool": "gap_detail", "args": {}, "reason": "缺口"}
+    envelope_obj = envelope(first)
+    envelope_obj["choices"][0]["message"]["content"] = (
+        json.dumps(first, ensure_ascii=False) + "\n" + json.dumps(second, ensure_ascii=False)
+    )
+    assert parse_envelope(envelope_obj, allow_trailing=True) == first
+    with pytest.raises(ModelOutputError, match="not JSON"):
+        parse_envelope(envelope_obj)
 
 
 def test_parse_envelope_rejects_missing_choices() -> None:
