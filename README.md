@@ -63,7 +63,7 @@ Web 端点：七页 `/`、`/workbench`、`/reviews/{id}`、`/method`、`/assista
 以及 `POST /intake`、`POST /cards`、`GET /cards`、`GET /cards/{id}`、`GET /cards/{id}/card`、
 `GET /cards/{id}/sheet`、`POST /cards/{id}/edits`、`POST /cards/{id}/confirm`、`POST /agent/cards`、
 `GET|POST|DELETE /api/settings`、`POST /api/settings/probe`、`GET /sample`、`GET /healthz`。
-Agent 工具共 7 个、单次最多 5 步：`resume_overview`、`job_detail`、`candidate_detail`、
+Agent 工具共 7 个、单次最多 8 步（0.4.3 起；0.4.0–0.4.2 为 5 步）：`resume_overview`、`job_detail`、`candidate_detail`、
 `keyword_detail`、`experience_detail`、`gap_detail`、`source_lookup`。
 
 ## 19 项门禁

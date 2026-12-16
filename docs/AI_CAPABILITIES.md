@@ -44,7 +44,7 @@
 
 - 模型每步只能二选一：调用一个只读工具，或给出六键最终结论；未知工具与多余参数立即 409。
 - 7 个工具均只读事实切片：`resume_overview`、`job_detail`、`candidate_detail`、`keyword_detail`、
-  `experience_detail`、`gap_detail`、`source_lookup`；单次最多 5 步。
+  `experience_detail`、`gap_detail`、`source_lookup`；单次最多 8 步（0.4.3 起；0.4.0–0.4.2 为 5 步）。
 - 最终结论要求至少两个不同工具成功过，且最终 JSON 键集精确；每步观察值附 `observation_sha256`。
 - 计划摘要 `{tool_version,step_limit,step_count,tool_calls,tools,trace,explanation}` 写入 payload 并计入
   `plan_sha256`；确认时逐工具重放观察值与 SHA，不一致即 409。

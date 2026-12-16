@@ -157,3 +157,56 @@ jobs:
       - name: Summary
         if: always()
         run: echo "resume-match matrix ${{ matrix.python-version }} finished"
+
+  isolated-install:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install into isolated venv from source
+        run: |
+          python -m venv "$RUNNER_TEMP/isolated-venv"
+          "$RUNNER_TEMP/isolated-venv/bin/python" -m pip install --upgrade pip
+          "$RUNNER_TEMP/isolated-venv/bin/python" -m pip install --no-cache-dir .
+      - name: Run installed CLI against synthetic HTTP
+        env:
+          RESUME_MATCH_ISOLATED_EVIDENCE: ${{ github.workspace }}/evidence/isolated-install-evidence.json
+        run: |
+          cd "$RUNNER_TEMP"
+          "$RUNNER_TEMP/isolated-venv/bin/python" "$GITHUB_WORKSPACE/scripts/isolated_install_check.py"
+      - name: Verify isolated install evidence
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          data = json.loads(
+              Path("evidence/isolated-install-evidence.json").read_text(encoding="utf-8")
+          )
+          assert data["synthetic"] is True
+          assert data["all_checks_passed"] is True
+          assert data["package"]["editable"] is False
+          assert "site-packages" in data["package"]["module_file"]
+          assert data["package"]["version"] == "0.4.4"
+          assert data["model"]["http_requests"] == 4
+          assert data["review_id"].startswith("RM-")
+          assert data["checks"]["confirm_reports_confirmed"] is True
+          assert data["checks"]["history_lists_confirmed"] is True
+          assert data["checks"]["export_hash_matches_payload"] is True
+          export = data["artifacts"]["export_markdown"]
+          assert export["crlf"] == 0
+          assert export["bytes"] > 3000
+          assert data["checks"]["db_matches_export"] is True
+          print("isolated install evidence ok", data["review_id"], export["bytes"])
+          PY
+      - name: Upload isolated install evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: isolated-install-evidence-3.12
+          path: evidence/isolated-install-evidence.json
+          if-no-files-found: error

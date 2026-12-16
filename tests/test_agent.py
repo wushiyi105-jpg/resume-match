@@ -171,6 +171,9 @@ def test_seven_pages_and_static(tmp_path, monkeypatch):
     for path in ("/", "/workbench", "/method", "/assistant", "/settings", "/about"):
         response = client.get(path)
         assert response.status_code == 200, path
+    assistant = client.get("/assistant").text
+    assert "最多 8 步" in assistant
+    assert "最多 5 步" not in assistant
     assert client.get("/static/app.css").status_code == 200
     assert client.get("/healthz").json()["status"] == "ok"
 

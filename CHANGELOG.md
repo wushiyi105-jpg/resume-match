@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.4 - 2026-12-16
+
+- L3：README、`docs/AI_CAPABILITIES.md` 与助手页同步实际 8 步 Agent 预算（0.4.3 起；0.4.0–0.4.2 为 5 步），并加页面文案回归。
+- L3：`doctor` 在非仓库目录运行时回退读取当前目录 `examples/resume-match-case.json`，支持隔离安装后的正式入口检查。
+- L3：新增 `scripts/isolated_install_check.py` 与远端 `isolated-install` CI job：全新 venv `pip install .` 后从仓库外以正式 CLI 走完 `doctor → intake → agent → confirm → show → export → history`，记录解释器/依赖/命令/退出码/耗时/哈希，校验导出 0 CRLF 且与数据库逐字节一致。
+
 ## 0.4.3 - 2026-12-15
 
 - L3：提示词明确 `probes` 条数尽量等于 `gaps` 条数、每条对应不同缺口并以问号结尾；`reasons` 每条必须逐字包含命中必备关键词或「N 年」/学历原文，不得只引用加分项。

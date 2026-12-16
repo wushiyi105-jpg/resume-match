@@ -238,7 +238,9 @@ def history() -> None:
 @app.command()
 def doctor() -> None:
     """Report package, sample and database availability."""
-    sample = Path(__file__).resolve().parents[2] / "examples" / "resume-match-case.json"
+    bundled = Path(__file__).resolve().parents[2] / "examples" / "resume-match-case.json"
+    cwd_sample = Path.cwd() / "examples" / "resume-match-case.json"
+    sample = bundled if bundled.exists() else cwd_sample
     console.print(f"package=resume_match version={__version__}")
     console.print(f"sample={'ok' if sample.exists() else 'missing'} path={sample}")
     console.print(f"db={Store().path}")
